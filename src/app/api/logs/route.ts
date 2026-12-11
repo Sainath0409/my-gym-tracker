@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { GymLog } from "@/models/GymLog";
 import { GymMeta } from "@/models/GymMeta";
 import { USER_REAL_GYM_LOGS } from "@/lib/real-gym-data";
+import { ensureSundayRestDays } from "@/lib/sunday-sync";
 import type { GymLogInput } from "@/lib/gym-types";
 
 function isDbConnectionError(error: unknown): boolean {
@@ -56,6 +57,8 @@ export async function GET(request: NextRequest) {
         { upsert: true }
       );
     }
+
+    await ensureSundayRestDays();
 
     const { searchParams } = request.nextUrl;
     const date = searchParams.get("date");

@@ -326,27 +326,27 @@ export function DashboardView() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:space-y-6 sm:px-6 sm:py-8">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <Skeleton className="h-9 w-64" />
-          <Skeleton className="h-9 w-44" />
+          <Skeleton className="h-9 w-56 sm:w-64" />
+          <Skeleton className="h-9 w-full sm:w-44" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-xl" />
+            <Skeleton key={i} className="h-28 rounded-xl sm:h-32" />
           ))}
         </div>
         <Skeleton className="h-56 rounded-xl" />
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Skeleton className="h-80 rounded-xl lg:col-span-7" />
-          <Skeleton className="h-80 rounded-xl lg:col-span-5" />
+        <div className="grid gap-4 sm:gap-6 lg:grid-cols-12">
+          <Skeleton className="h-72 rounded-xl sm:h-80 lg:col-span-7" />
+          <Skeleton className="h-72 rounded-xl sm:h-80 lg:col-span-5" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl space-y-5 overflow-x-hidden px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -469,62 +469,62 @@ export function DashboardView() {
       )}
 
       {/* KPI Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="gap-2 py-5">
-          <CardHeader className="flex flex-row items-center justify-between pb-1">
-            <CardDescription className="font-medium">
-              {weekOffset === 0 ? "This Week Attended" : "Week Attended"}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <Card className="gap-1.5 py-4 sm:gap-2 sm:py-5">
+          <CardHeader className="flex flex-row items-center justify-between px-4 pb-1 sm:px-6">
+            <CardDescription className="text-xs font-medium sm:text-sm">
+              {weekOffset === 0 ? "Week Attended" : "Attended"}
             </CardDescription>
-            <CheckCircle2 className="size-4 text-emerald-500" />
+            <CheckCircle2 className="size-4 shrink-0 text-emerald-500" />
           </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tabular-nums">
+          <CardContent className="px-4 sm:px-6">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="text-xl font-bold tabular-nums sm:text-2xl">
                 {weeklyReport.attendedCount}
               </span>
-              <span className="text-sm text-muted-foreground">
-                / {weeklyReport.elapsedDaysCount} elapsed days
+              <span className="text-xs text-muted-foreground sm:text-sm">
+                / {weeklyReport.elapsedDaysCount} days
               </span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {weeklyReport.attendanceRate}% active-day consistency
+            <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+              {weeklyReport.attendanceRate}% consistency
             </p>
           </CardContent>
         </Card>
 
-        <Card className="gap-2 py-5">
-          <CardHeader className="flex flex-row items-center justify-between pb-1">
-            <CardDescription className="font-medium">
-              Days Missed / Lost
+        <Card className="gap-1.5 py-4 sm:gap-2 sm:py-5">
+          <CardHeader className="flex flex-row items-center justify-between px-4 pb-1 sm:px-6">
+            <CardDescription className="text-xs font-medium sm:text-sm">
+              Days Missed
             </CardDescription>
-            <AlertTriangle className="size-4 text-rose-500" />
+            <AlertTriangle className="size-4 shrink-0 text-rose-500" />
           </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tabular-nums text-rose-600 dark:text-rose-400">
+          <CardContent className="px-4 sm:px-6">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="text-xl font-bold tabular-nums text-rose-600 dark:text-rose-400 sm:text-2xl">
                 {weeklyReport.notAttendedCount}
               </span>
-              <span className="text-sm text-muted-foreground">
-                days this week
+              <span className="text-xs text-muted-foreground sm:text-sm">
+                this week
               </span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {weeklyReport.explicitMissedCount} marked missed •{" "}
+            <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+              {weeklyReport.explicitMissedCount} skipped •{" "}
               {weeklyReport.unloggedPastCount} unlogged
             </p>
           </CardContent>
         </Card>
 
-        <Card className="gap-2 py-5">
-          <CardHeader className="flex flex-row items-center justify-between pb-1">
-            <CardDescription className="font-medium">
-              Current Gym Weight
+        <Card className="gap-1.5 py-4 sm:gap-2 sm:py-5">
+          <CardHeader className="flex flex-row items-center justify-between px-4 pb-1 sm:px-6">
+            <CardDescription className="text-xs font-medium sm:text-sm">
+              Gym Weight
             </CardDescription>
-            <Scale className="size-4 text-blue-500" />
+            <Scale className="size-4 shrink-0 text-blue-500" />
           </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tabular-nums">
+          <CardContent className="px-4 sm:px-6">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="text-xl font-bold tabular-nums sm:text-2xl">
                 {weightSummary.current !== null
                   ? `${weightSummary.current} ${displayUnit}`
                   : "—"}
@@ -533,7 +533,7 @@ export function DashboardView() {
                 <Badge
                   variant="secondary"
                   className={cn(
-                    "gap-0.5 font-mono text-[11px]",
+                    "gap-0.5 font-mono text-[10px] sm:text-[11px]",
                     weightSummary.delta <= 0
                       ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       : "bg-amber-500/10 text-amber-600 dark:text-amber-400"
@@ -549,33 +549,32 @@ export function DashboardView() {
                 </Badge>
               )}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
               {weightSummary.start !== null
-                ? `Started at ${weightSummary.start} ${displayUnit} overall`
-                : "Log weight to track progress"}
+                ? `Start: ${weightSummary.start} ${displayUnit}`
+                : "Log weight to track"}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="gap-2 py-5">
-          <CardHeader className="flex flex-row items-center justify-between pb-1">
-            <CardDescription className="font-medium">
-              Attendance Streak
+        <Card className="gap-1.5 py-4 sm:gap-2 sm:py-5">
+          <CardHeader className="flex flex-row items-center justify-between px-4 pb-1 sm:px-6">
+            <CardDescription className="text-xs font-medium sm:text-sm">
+              Gym Streak
             </CardDescription>
-            <Flame className="size-4 text-amber-500" />
+            <Flame className="size-4 shrink-0 text-amber-500" />
           </CardHeader>
-          <CardContent>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold tabular-nums">
+          <CardContent className="px-4 sm:px-6">
+            <div className="flex flex-wrap items-baseline gap-1.5">
+              <span className="text-xl font-bold tabular-nums sm:text-2xl">
                 {streakStats.currentStreak}
               </span>
-              <span className="text-sm text-muted-foreground">
+              <span className="text-xs text-muted-foreground sm:text-sm">
                 {streakStats.currentStreak === 1 ? "day" : "days"}
               </span>
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Best streak: {streakStats.bestStreak}d • Total:{" "}
-              {streakStats.totalAttended} gym days
+            <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
+              Best: {streakStats.bestStreak}d • {streakStats.totalAttended} total
             </p>
           </CardContent>
         </Card>
@@ -662,7 +661,7 @@ export function DashboardView() {
             </CardDescription>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
             <Button
               variant="outline"
               size="icon-sm"
@@ -675,7 +674,7 @@ export function DashboardView() {
               variant={weekOffset === 0 ? "secondary" : "outline"}
               size="sm"
               onClick={() => setWeekOffset(0)}
-              className="min-w-[140px] font-medium"
+              className="flex-1 font-medium sm:min-w-[140px] sm:flex-none"
             >
               {weeklyReport.label}
             </Button>
@@ -693,7 +692,7 @@ export function DashboardView() {
 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
-            {weeklyReport.days.map((day) => {
+            {weeklyReport.days.map((day, idx) => {
               const isToday = day.date === today;
               const weightValue =
                 day.log?.weight !== null && day.log?.weight !== undefined
@@ -722,6 +721,7 @@ export function DashboardView() {
                   href={`/log?date=${day.date}`}
                   className={cn(
                     "group flex flex-col justify-between rounded-xl border p-3 transition-all",
+                    idx === 6 && "col-span-2 sm:col-span-1",
                     stateStyles,
                     isToday && "ring-2 ring-emerald-500/60"
                   )}
@@ -859,14 +859,14 @@ export function DashboardView() {
       </Card>
 
       {/* Charts Grid */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid min-w-0 gap-4 sm:gap-6 lg:grid-cols-12">
         {/* Daily Gym Weight Progress Chart */}
-        <Card className="lg:col-span-7">
+        <Card className="min-w-0 overflow-hidden lg:col-span-7">
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Activity className="size-5 text-emerald-500" />
-                Gym Weight & Results
+                Gym Weight &amp; Results
               </CardTitle>
               <CardDescription>
                 Daily weigh-in results ({displayUnit}) with 7-day trend average.
@@ -878,8 +878,9 @@ export function DashboardView() {
               onValueChange={(val) =>
                 setWeightRange(val as "7" | "30" | "90" | "all")
               }
+              className="w-full sm:w-auto"
             >
-              <TabsList className="h-8">
+              <TabsList className="grid h-8 w-full grid-cols-4 sm:inline-flex sm:w-auto">
                 <TabsTrigger value="7" className="px-2.5 text-xs">
                   7D
                 </TabsTrigger>
@@ -898,7 +899,7 @@ export function DashboardView() {
 
           <CardContent className="space-y-4">
             {weightSeries.length === 0 ? (
-              <div className="flex h-64 flex-col items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground">
+              <div className="flex h-60 flex-col items-center justify-center rounded-lg border border-dashed text-center text-sm text-muted-foreground sm:h-64">
                 <Scale className="mb-2 size-7 opacity-40" />
                 <p>No weight entries in this timeframe yet.</p>
                 <Link
@@ -912,11 +913,11 @@ export function DashboardView() {
               <>
                 <ChartContainer
                   config={weightChartConfig}
-                  className="h-64 w-full"
+                  className="aspect-auto h-60 w-full min-w-0 sm:h-64"
                 >
                   <ComposedChart
                     data={weightSeries}
-                    margin={{ top: 10, right: 12, left: -12, bottom: 0 }}
+                    margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                   >
                     <defs>
                       <linearGradient
@@ -944,12 +945,15 @@ export function DashboardView() {
                       tickLine={false}
                       axisLine={false}
                       tickMargin={8}
-                      minTickGap={24}
+                      minTickGap={28}
+                      fontSize={11}
                     />
                     <YAxis
+                      width={40}
                       tickLine={false}
                       axisLine={false}
-                      tickMargin={8}
+                      tickMargin={4}
+                      fontSize={11}
                       domain={["dataMin - 1.5", "dataMax + 1.5"]}
                       tickFormatter={(v) => `${v}`}
                     />
@@ -1024,7 +1028,7 @@ export function DashboardView() {
         </Card>
 
         {/* Weekly Attendance Comparison Bar Chart */}
-        <Card className="lg:col-span-5">
+        <Card className="min-w-0 overflow-hidden lg:col-span-5">
           <CardHeader>
             <CardTitle className="text-lg">8-Week Attendance</CardTitle>
             <CardDescription>
@@ -1035,11 +1039,11 @@ export function DashboardView() {
           <CardContent>
             <ChartContainer
               config={attendanceChartConfig}
-              className="h-72 w-full"
+              className="aspect-auto h-64 w-full min-w-0 sm:h-72"
             >
               <BarChart
                 data={weeklyBarData}
-                margin={{ top: 10, right: 8, left: -18, bottom: 0 }}
+                margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
               >
                 <CartesianGrid vertical={false} strokeDasharray="3 3" />
                 <XAxis
@@ -1047,11 +1051,15 @@ export function DashboardView() {
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  fontSize={11}
+                  minTickGap={14}
+                  fontSize={10}
                 />
                 <YAxis
+                  width={26}
                   tickLine={false}
                   axisLine={false}
+                  tickMargin={4}
+                  fontSize={11}
                   allowDecimals={false}
                   domain={[0, 7]}
                 />
@@ -1107,8 +1115,9 @@ export function DashboardView() {
               onValueChange={(val) =>
                 setStatusFilter(val as "all" | AttendanceStatus)
               }
+              className="w-full sm:w-auto"
             >
-              <TabsList className="h-9">
+              <TabsList className="grid h-9 w-full grid-cols-4 sm:inline-flex sm:w-auto">
                 <TabsTrigger value="all" className="text-xs">
                   All
                 </TabsTrigger>

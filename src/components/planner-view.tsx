@@ -152,7 +152,7 @@ export function PlannerView() {
     : "";
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-6xl space-y-5 overflow-x-hidden px-4 py-5 sm:space-y-6 sm:px-6 sm:py-8">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -165,12 +165,13 @@ export function PlannerView() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full items-center gap-2 sm:w-auto">
           <Tabs
             value={viewMode}
             onValueChange={(v) => setViewMode(v as "week" | "month")}
+            className="flex-1 sm:flex-none"
           >
-            <TabsList className="h-9">
+            <TabsList className="grid h-9 w-full grid-cols-2 sm:inline-flex sm:w-auto">
               <TabsTrigger value="week" className="gap-1.5 px-3 text-xs sm:text-sm">
                 <CalendarRange className="size-3.5" />
                 Week-wise
@@ -182,7 +183,7 @@ export function PlannerView() {
             </TabsList>
           </Tabs>
 
-          <Button variant="outline" size="sm" onClick={fetchLogs}>
+          <Button variant="outline" size="sm" onClick={fetchLogs} className="shrink-0">
             <RefreshCw className="size-3.5" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
@@ -339,7 +340,7 @@ export function PlannerView() {
                 </CardDescription>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
                 <Button
                   variant="outline"
                   size="icon-sm"
@@ -352,7 +353,7 @@ export function PlannerView() {
                   variant={weekOffset === 0 ? "secondary" : "outline"}
                   size="sm"
                   onClick={() => setWeekOffset(0)}
-                  className="min-w-[140px]"
+                  className="flex-1 sm:min-w-[140px] sm:flex-none"
                 >
                   {weekCoverage.label}
                 </Button>
@@ -536,7 +537,7 @@ export function PlannerView() {
                 </CardDescription>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
                 <Button
                   variant="outline"
                   size="icon-sm"
@@ -549,7 +550,7 @@ export function PlannerView() {
                   variant={monthOffset === 0 ? "secondary" : "outline"}
                   size="sm"
                   onClick={() => setMonthOffset(0)}
-                  className="min-w-[130px]"
+                  className="flex-1 sm:min-w-[130px] sm:flex-none"
                 >
                   {monthReport.monthLabel}
                 </Button>

@@ -3,6 +3,7 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { GymLog } from "@/models/GymLog";
 import { GymMeta } from "@/models/GymMeta";
 import { USER_REAL_GYM_LOGS } from "@/lib/real-gym-data";
+import { ensureSundayRestDays } from "@/lib/sunday-sync";
 
 export async function POST() {
   try {
@@ -11,6 +12,7 @@ export async function POST() {
     // Remove any previous sample/custom data and store ONLY the user's real dataset
     await GymLog.deleteMany({});
     const inserted = await GymLog.insertMany(USER_REAL_GYM_LOGS);
+    await ensureSundayRestDays(true);
 
     await GymMeta.findOneAndUpdate(
       { key: "realDatasetSeededV1" },

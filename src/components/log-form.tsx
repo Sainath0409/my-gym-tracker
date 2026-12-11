@@ -53,6 +53,7 @@ import {
   getMuscleBadgeStyle,
   getTodayDateString,
   getTodayWorkoutSuggestion,
+  isSundayDate,
   resolveLogMuscleGroups,
 } from "@/lib/gym-utils";
 import { useWeightUnit } from "@/lib/use-preferences";
@@ -194,14 +195,19 @@ function LogFormInner({
               : []
           );
         } else {
+          const isSun = isSundayDate(targetDate);
           setExistingRecord(false);
-          setStatus("attended");
+          setStatus(isSun ? "rest" : "attended");
           setWeight("");
-          setMuscleGroups(prefilledMuscles);
+          setMuscleGroups(isSun ? [] : prefilledMuscles);
           setWorkoutType(
-            prefilledMuscles.length > 0 ? prefilledMuscles.join(" + ") : ""
+            isSun
+              ? "Sunday Rest"
+              : prefilledMuscles.length > 0
+                ? prefilledMuscles.join(" + ")
+                : ""
           );
-          setSummary("");
+          setSummary(isSun ? "Weekly holiday (Sunday rest day)." : "");
           setDurationMinutes("");
           setExercises([]);
         }

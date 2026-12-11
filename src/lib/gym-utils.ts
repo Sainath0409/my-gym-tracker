@@ -30,6 +30,11 @@ export function parseDateString(dateStr: string): Date {
   return new Date(y, m - 1, d);
 }
 
+export function isSundayDate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  return parseDateString(dateStr).getDay() === 0;
+}
+
 export function toDateString(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
@@ -137,6 +142,7 @@ export function buildWeeklyReport(
     const date = addDays(weekStart, i);
     const log = byDate.get(date) ?? null;
     const isFuture = date > today;
+    const isSunday = isSundayDate(date);
 
     if (!isFuture) {
       elapsedDaysCount += 1;
@@ -151,6 +157,11 @@ export function buildWeeklyReport(
 
       if (log.weight !== null && !Number.isNaN(log.weight)) {
         weights.push(convertWeight(log.weight, log.unit || "kg", displayUnit));
+      }
+    } else if (isSunday) {
+      state = "rest";
+      if (!isFuture) {
+        restCount += 1;
       }
     } else if (isFuture) {
       state = "future";
@@ -304,12 +315,18 @@ export function computeAttendanceStreak(
 
   while (true) {
     const entry = byDate.get(cursor);
-    if (!entry) break;
+    if (!entry) {
+      if (isSundayDate(cursor)) {
+        cursor = addDays(cursor, -1);
+        continue;
+      }
+      break;
+    }
     if (entry.status === "attended") {
       currentStreak += 1;
       cursor = addDays(cursor, -1);
     } else if (entry.status === "rest") {
-      // Rest day preserves streak without incrementing
+      // Rest day (or Sunday holiday) preserves streak without incrementing
       cursor = addDays(cursor, -1);
     } else {
       break;
@@ -324,8 +341,19 @@ export function computeAttendanceStreak(
 
   for (const d of datesAsc) {
     const entry = byDate.get(d)!;
-    if (prevDate && addDays(prevDate, 1) !== d) {
-      running = 0;
+    if (prevDate) {
+      let gapCursor = addDays(prevDate, 1);
+      let brokenByMissedWorkday = false;
+      while (gapCursor < d) {
+        if (!isSundayDate(gapCursor)) {
+          brokenByMissedWorkday = true;
+          break;
+        }
+        gapCursor = addDays(gapCursor, 1);
+      }
+      if (brokenByMissedWorkday) {
+        running = 0;
+      }
     }
     if (entry.status === "attended") {
       running += 1;
@@ -663,6 +691,7 @@ export function getTodayWorkoutSuggestion(
       tomorrowRec.length > 1
         ? `${tomorrowRec.join(" + ")}`
         : `${tomorrowRec[0]} Day`;
+    const tomorrowIsSunday = isSundayDate(addDays(today, 1));
 
     return {
       alreadyLoggedToday: true,
@@ -670,15 +699,41 @@ export function getTodayWorkoutSuggestion(
       headline: "Great job! Today's workout is logged",
       recommendedMuscles: tomorrowRec,
       suggestedTitle: tomorrowTitle,
-      reason:
-        uncovered.length > 0
+      reason: tomorrowIsSunday
+        ? `You hit ${todayMuscles.join(", ") || "your session"} today. Tomorrow is Sunday — enjoy your weekly Rest Day!`
+        : uncovered.length > 0
           ? `You hit ${todayMuscles.join(", ") || "your session"} today. Tomorrow you can go for ${tomorrowTitle} to cover what's left this week.`
           : "You've covered every muscle group this week! Tomorrow you can do Cardio, mobility, or start a fresh split.",
       missedMusclesThisWeek: uncovered,
       coveredMusclesThisWeek: covered,
       missedDaysThisWeek: weekReport.notAttendedCount,
       tomorrowMuscles: tomorrowRec,
-      tomorrowHeadline: `Tomorrow: ${tomorrowTitle}`,
+      tomorrowHeadline: tomorrowIsSunday
+        ? "Tomorrow: Sunday Rest Day"
+        : `Tomorrow: ${tomorrowTitle}`,
+    };
+  }
+
+  if (isSundayDate(today)) {
+    const mondayRec = pickNext([...MUSCLE_GROUPS], []);
+    const mondayTitle =
+      mondayRec.length > 1
+        ? `${mondayRec.join(" + ")}`
+        : `${mondayRec[0]} Day`;
+
+    return {
+      alreadyLoggedToday: true,
+      todayStatus: todayLog?.status ?? "rest",
+      headline: "Happy Sunday! Today is your weekly Rest Day",
+      recommendedMuscles: mondayRec,
+      suggestedTitle: mondayTitle,
+      reason:
+        "All Sundays are scheduled rest holidays. Recover well today — Monday starts your 6-day Mon–Sat training plan.",
+      missedMusclesThisWeek: uncovered,
+      coveredMusclesThisWeek: covered,
+      missedDaysThisWeek: weekReport.notAttendedCount,
+      tomorrowMuscles: mondayRec,
+      tomorrowHeadline: `Monday: ${mondayTitle}`,
     };
   }
 
@@ -745,7 +800,9 @@ export function getTodayWorkoutSuggestion(
     coveredMusclesThisWeek: covered,
     missedDaysThisWeek: weekReport.notAttendedCount,
     tomorrowMuscles: tomorrowRec,
-    tomorrowHeadline: `Next up: ${tomorrowTitle}`,
+    tomorrowHeadline: isSundayDate(addDays(today, 1))
+      ? "Tomorrow: Sunday Rest Day"
+      : `Next up: ${tomorrowTitle}`,
   };
 }
 
@@ -818,6 +875,8 @@ export function buildMonthCalendar(
     let state: DayCellState;
     if (log) {
       state = log.status;
+    } else if (isSundayDate(cursor)) {
+      state = "rest";
     } else if (isFuture) {
       state = "future";
     } else {
@@ -832,7 +891,7 @@ export function buildMonthCalendar(
         }
       } else if (state === "missed" || state === "unlogged") {
         missedDays += 1;
-      } else if (state === "rest") {
+      } else if (state === "rest" && !isFuture) {
         restDays += 1;
       }
     }
