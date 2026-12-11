@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IronLog — Personal Gym & Weight Tracker
 
-## Getting Started
+A mobile-friendly personal gym attendance, muscle-split planner, and daily weight tracking web app built with **Next.js (App Router)**, **React**, **Tailwind CSS**, **Shadcn UI**, **Recharts**, and **MongoDB (Mongoose)**.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Dashboard (`/`)**:
+  - **Today's Smart Workout Suggestion**: Recommends what muscle group(s) to train today based on what you missed/covered this week and what you trained yesterday.
+  - **Weekly Report**: View Monday–Sunday attendance (`Attended`, `Missed`, `Rest Day`, `Not Logged`), navigate previous weeks, see days attended vs days missed/lost, and weekly weight metrics.
+  - **Gym Weight & Results Graph**: Track everyday weigh-ins with a 7-day moving trend line across `7D`, `30D`, `90D`, and `All` timeframes, with `kg` / `lbs` unit conversion.
+  - **8-Week Attendance Bar Chart**: Compare attended vs missed/unlogged vs rest days across recent weeks.
+  - **Workout History**: Search by workout, muscle group, or exercises; edit or delete logs.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **Split & Workout Planner (`/planner`)**:
+  - **Week-wise View**: Weekly muscle coverage checklist (`Chest`, `Back`, `Biceps`, `Triceps`, `Shoulders`, `Legs`, `Abs & Core`, `Cardio`) showing which muscles were hit vs still pending, plus day-by-day cards.
+  - **Month-wise View**: Full monthly calendar grid with colored muscle badges/dots, monthly frequency counts per muscle group, and tap-to-inspect day details on phones.
+  - **Smart Coach Suggestion**: Tells you what to do next (e.g., *"Today you can go for Back + Biceps"*) and pre-fills the log form in one tap.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Phone-First Daily Log Form (`/log`)**:
+  - Fixed thumb-friendly mobile bottom navigation bar.
+  - Large tap targets for attendance (`Attended Gym`, `Missed / Skipped`, `Rest Day`), quick split combos (`Chest + Triceps`, `Back + Biceps`, `Legs Day`, etc.), and individual muscle toggles.
+  - Mobile numeric keyboards (`decimal` / `numeric`) for weight and duration.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local Development
 
-## Learn More
+1. Configure `.env.local` (see `.env.example`):
 
-To learn more about Next.js, take a look at the following resources:
+   ```env
+   MONGODB_URI=mongodb://127.0.0.1:27017/gym-tracker
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Run the app:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-## Deploy on Vercel
+## Deploying to Vercel (Access on Your Phone Anywhere)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Create a free MongoDB Atlas database**:
+   - Sign in to [MongoDB Atlas](https://www.mongodb.com/atlas), create a free M0 cluster, and create a database user.
+   - Under **Network Access**, allow access from anywhere (`0.0.0.0/0`) so Vercel serverless functions can connect.
+   - Copy your connection string (`mongodb+srv://<user>:<password>@<cluster>.mongodb.net/gym-tracker?retryWrites=true&w=majority`).
+2. **Push this project to GitHub** and import the repository in [Vercel](https://vercel.com/new).
+3. In Vercel **Project Settings → Environment Variables**, add:
+   - `MONGODB_URI` = your MongoDB Atlas connection string.
+4. Click **Deploy** — open the generated `https://your-app.vercel.app` link on your phone and add it to your Home Screen!
