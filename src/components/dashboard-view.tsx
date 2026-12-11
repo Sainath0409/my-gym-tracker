@@ -14,6 +14,7 @@ import {
   Coffee,
   Database,
   Dumbbell,
+  Eye,
   Flame,
   Lightbulb,
   Pencil,
@@ -66,6 +67,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { AttendanceStatus, GymLogDTO, WeightUnit } from "@/lib/gym-types";
 import {
   buildWeeklyAttendanceHistory,
@@ -124,6 +133,8 @@ export function DashboardView() {
     "all" | AttendanceStatus
   >("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [viewTarget, setViewTarget] = useState<GymLogDTO | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<GymLogDTO | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -308,21 +319,31 @@ export function DashboardView() {
 
   const filteredLogs = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return logs.filter((log) => {
-      if (statusFilter !== "all" && log.status !== statusFilter) return false;
-      if (!q) return true;
-      const inSummary = log.summary.toLowerCase().includes(q);
-      const inType = log.workoutType.toLowerCase().includes(q);
-      const inDate = log.date.toLowerCase().includes(q);
-      const inMuscles = resolveLogMuscleGroups(log).some((m) =>
-        m.toLowerCase().includes(q)
-      );
-      const inExercises = log.exercises.some((ex) =>
-        ex.name.toLowerCase().includes(q)
-      );
-      return inSummary || inType || inDate || inMuscles || inExercises;
-    });
+    return [...logs]
+      .filter((log) => {
+        if (statusFilter !== "all" && log.status !== statusFilter) return false;
+        if (!q) return true;
+        const inSummary = log.summary.toLowerCase().includes(q);
+        const inType = log.workoutType.toLowerCase().includes(q);
+        const inDate = log.date.toLowerCase().includes(q);
+        const inMuscles = resolveLogMuscleGroups(log).some((m) =>
+          m.toLowerCase().includes(q)
+        );
+        const inExercises = log.exercises.some((ex) =>
+          ex.name.toLowerCase().includes(q)
+        );
+        return inSummary || inType || inDate || inMuscles || inExercises;
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
   }, [logs, statusFilter, searchQuery]);
+
+  const PAGE_SIZE = 12;
+  const totalPages = Math.max(1, Math.ceil(filteredLogs.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedLogs = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredLogs.slice(start, start + PAGE_SIZE);
+  }, [filteredLogs, safePage]);
 
   if (loading) {
     return (
@@ -1089,32 +1110,33 @@ export function DashboardView() {
         </Card>
       </div>
 
-      {/* Recent Gym Logs List */}
-      <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-lg">Workout & Daily Weight Log</CardTitle>
-            <CardDescription>
-              Everything you recorded — what you did, gym weight, and exercises.
-            </CardDescription>
+      {/* Recent Gym Logs Table */}
+      <Card className="min-w-0 overflow-hidden">
+        <CardHeader className="space-y-4">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <CardTitle className="text-lg">
+                Workout &amp; Daily Weight Log
+              </CardTitle>
+              <CardDescription>
+                Sorted newest first — view, edit, or delete any entry (12 rows
+                per page).
+              </CardDescription>
+            </div>
+            <Badge variant="outline" className="w-fit font-mono text-xs">
+              {filteredLogs.length}{" "}
+              {filteredLogs.length === 1 ? "entry" : "entries"}
+            </Badge>
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search workouts or notes..."
-                className="h-9 w-full pl-8 sm:w-56"
-              />
-            </div>
-
+          {/* Filter & Search Bar Above Table */}
+          <div className="flex flex-col gap-2.5 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
             <Tabs
               value={statusFilter}
-              onValueChange={(val) =>
-                setStatusFilter(val as "all" | AttendanceStatus)
-              }
+              onValueChange={(val) => {
+                setStatusFilter(val as "all" | AttendanceStatus);
+                setCurrentPage(1);
+              }}
               className="w-full sm:w-auto"
             >
               <TabsList className="grid h-9 w-full grid-cols-4 sm:inline-flex sm:w-auto">
@@ -1132,10 +1154,23 @@ export function DashboardView() {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Search date, muscle, notes..."
+                className="h-9 w-full pl-8"
+              />
+            </div>
           </div>
         </CardHeader>
 
-        <CardContent>
+        <CardContent className="space-y-4">
           {filteredLogs.length === 0 ? (
             <div className="rounded-lg border border-dashed py-10 text-center text-sm text-muted-foreground">
               {logs.length === 0
@@ -1143,124 +1178,388 @@ export function DashboardView() {
                 : "No logs match your current filter."}
             </div>
           ) : (
-            <div className="space-y-3">
-              {filteredLogs.map((log) => {
-                const displayW =
-                  log.weight !== null && log.weight !== undefined
-                    ? convertWeight(log.weight, log.unit || "kg", displayUnit)
-                    : null;
+            <>
+              <div className="rounded-lg border">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-muted/40 hover:bg-muted/40">
+                      <TableHead>Date</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Weight</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Muscles / Split
+                      </TableHead>
+                      <TableHead className="hidden lg:table-cell">
+                        Notes
+                      </TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedLogs.map((log) => {
+                      const displayW =
+                        log.weight !== null && log.weight !== undefined
+                          ? convertWeight(
+                              log.weight,
+                              log.unit || "kg",
+                              displayUnit
+                            )
+                          : null;
+                      const muscles = resolveLogMuscleGroups(log);
 
-                return (
-                  <div
-                    key={log._id}
-                    className="flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors hover:bg-muted/30 sm:flex-row sm:items-start"
+                      return (
+                        <TableRow key={log._id}>
+                          <TableCell className="font-medium whitespace-nowrap">
+                            <div className="text-xs sm:text-sm">
+                              {formatFullDate(log.date)}
+                            </div>
+                            {/* Compact muscle preview on phone screens */}
+                            {muscles.length > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-1 md:hidden">
+                                {muscles.slice(0, 2).map((m) => (
+                                  <span
+                                    key={m}
+                                    className={cn(
+                                      "rounded border px-1 py-0.2 text-[10px]",
+                                      getMuscleBadgeStyle(m).badge
+                                    )}
+                                  >
+                                    {m}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="whitespace-nowrap">
+                            {log.status === "attended" && (
+                              <Badge className="bg-emerald-600 text-[11px] text-white hover:bg-emerald-600">
+                                Attended
+                              </Badge>
+                            )}
+                            {log.status === "missed" && (
+                              <Badge
+                                variant="destructive"
+                                className="text-[11px]"
+                              >
+                                Missed
+                              </Badge>
+                            )}
+                            {log.status === "rest" && (
+                              <Badge
+                                variant="secondary"
+                                className="bg-amber-500/15 text-[11px] text-amber-700 dark:text-amber-300"
+                              >
+                                Rest Day
+                              </Badge>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="font-mono text-xs whitespace-nowrap sm:text-sm">
+                            {displayW !== null
+                              ? `${displayW} ${displayUnit}`
+                              : "—"}
+                          </TableCell>
+
+                          <TableCell className="hidden md:table-cell">
+                            {muscles.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {muscles.map((m) => (
+                                  <Badge
+                                    key={m}
+                                    variant="outline"
+                                    className={cn(
+                                      "text-[11px]",
+                                      getMuscleBadgeStyle(m).badge
+                                    )}
+                                  >
+                                    {m}
+                                  </Badge>
+                                ))}
+                              </div>
+                            ) : log.workoutType ? (
+                              <span className="text-xs text-muted-foreground">
+                                {log.workoutType}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                —
+                              </span>
+                            )}
+                          </TableCell>
+
+                          <TableCell className="hidden max-w-[240px] lg:table-cell">
+                            <p className="truncate text-xs text-muted-foreground">
+                              {log.summary || "—"}
+                            </p>
+                          </TableCell>
+
+                          <TableCell className="text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                onClick={() => setViewTarget(log)}
+                                aria-label={`View log for ${log.date}`}
+                                title="View full details"
+                              >
+                                <Eye className="size-4" />
+                              </Button>
+                              <Button
+                                asChild
+                                variant="ghost"
+                                size="icon-sm"
+                                aria-label={`Edit log for ${log.date}`}
+                                title="Edit entry"
+                              >
+                                <Link href={`/log?date=${log.date}`}>
+                                  <Pencil className="size-4" />
+                                </Link>
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon-sm"
+                                className="text-muted-foreground hover:text-destructive"
+                                onClick={() => setDeleteTarget(log)}
+                                aria-label={`Delete log for ${log.date}`}
+                                title="Delete entry"
+                              >
+                                <Trash2 className="size-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Pagination Controls (12 rows per page) */}
+              <div className="flex flex-col items-center justify-between gap-3 pt-1 text-xs text-muted-foreground sm:flex-row">
+                <span>
+                  Showing {(safePage - 1) * PAGE_SIZE + 1}–
+                  {Math.min(safePage * PAGE_SIZE, filteredLogs.length)} of{" "}
+                  {filteredLogs.length} entries
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage <= 1}
+                    onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   >
-                    <div className="space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">
-                          {formatFullDate(log.date)}
-                        </span>
+                    <ChevronLeft className="size-4" />
+                    Prev
+                  </Button>
 
-                        {log.status === "attended" && (
-                          <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">
-                            Attended
-                          </Badge>
-                        )}
-                        {log.status === "missed" && (
-                          <Badge variant="destructive">Missed</Badge>
-                        )}
-                        {log.status === "rest" && (
-                          <Badge
-                            variant="secondary"
-                            className="bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                          >
-                            Rest Day
-                          </Badge>
-                        )}
-
-                        {displayW !== null && (
-                          <Badge variant="outline" className="font-mono">
-                            <Scale className="mr-1 size-3" />
-                            {displayW} {displayUnit}
-                          </Badge>
-                        )}
-
-                        {resolveLogMuscleGroups(log).map((m) => (
-                          <Badge
-                            key={m}
-                            variant="outline"
-                            className={cn("text-xs", getMuscleBadgeStyle(m).badge)}
-                          >
-                            {m}
-                          </Badge>
-                        ))}
-
-                        {log.workoutType &&
-                          resolveLogMuscleGroups(log).length === 0 && (
-                            <Badge variant="secondary">{log.workoutType}</Badge>
-                          )}
-
-                        {log.durationMinutes ? (
-                          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                            <Clock className="size-3" />
-                            {log.durationMinutes} min
-                          </span>
-                        ) : null}
-                      </div>
-
-                      {log.summary && (
-                        <p className="text-sm text-foreground/90">
-                          {log.summary}
-                        </p>
-                      )}
-
-                      {log.exercises && log.exercises.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5 pt-1">
-                          {log.exercises.map((ex, idx) => (
-                            <span
-                              key={`${log._id}-ex-${idx}`}
-                              className="inline-flex items-center rounded-md border bg-muted/50 px-2 py-0.5 text-xs text-muted-foreground"
-                            >
-                              <strong className="mr-1 font-medium text-foreground">
-                                {ex.name}
-                              </strong>
-                              {[
-                                ex.sets ? `${ex.sets}×` : "",
-                                ex.reps || "",
-                                ex.load ? `@ ${ex.load}` : "",
-                              ]
-                                .filter(Boolean)
-                                .join(" ")}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-start">
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={`/log?date=${log.date}`}>
-                          <Pencil className="size-3.5" />
-                          Edit
-                        </Link>
-                      </Button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (pageNum) => (
                       <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        className="text-muted-foreground hover:text-destructive"
-                        onClick={() => setDeleteTarget(log)}
-                        aria-label={`Delete log for ${log.date}`}
+                        key={pageNum}
+                        type="button"
+                        variant={pageNum === safePage ? "secondary" : "ghost"}
+                        size="sm"
+                        onClick={() => setCurrentPage(pageNum)}
+                        className="min-w-8 px-2"
                       >
-                        <Trash2 className="size-4" />
+                        {pageNum}
                       </Button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                    )
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={safePage >= totalPages}
+                    onClick={() =>
+                      setCurrentPage((p) => Math.min(totalPages, p + 1))
+                    }
+                  >
+                    Next
+                    <ChevronRight className="size-4" />
+                  </Button>
+                </div>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
+
+      {/* View Day Details Dialog */}
+      <Dialog
+        open={Boolean(viewTarget)}
+        onOpenChange={(open) => {
+          if (!open) setViewTarget(null);
+        }}
+      >
+        <DialogContent className="max-w-lg">
+          {viewTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex flex-wrap items-center gap-2">
+                  <span>{formatFullDate(viewTarget.date)}</span>
+                  {viewTarget.status === "attended" && (
+                    <Badge className="bg-emerald-600 text-white">
+                      Attended
+                    </Badge>
+                  )}
+                  {viewTarget.status === "missed" && (
+                    <Badge variant="destructive">Missed</Badge>
+                  )}
+                  {viewTarget.status === "rest" && (
+                    <Badge
+                      variant="secondary"
+                      className="bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                    >
+                      Rest Day
+                    </Badge>
+                  )}
+                </DialogTitle>
+                <DialogDescription className="font-mono text-xs">
+                  Entry Date: {viewTarget.date}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-sm">
+                <div className="grid grid-cols-2 gap-3 rounded-lg border bg-muted/30 p-3">
+                  <div>
+                    <span className="block text-xs text-muted-foreground">
+                      Gym Weight
+                    </span>
+                    <span className="font-mono font-semibold">
+                      {viewTarget.weight !== null &&
+                      viewTarget.weight !== undefined
+                        ? `${convertWeight(
+                            viewTarget.weight,
+                            viewTarget.unit || "kg",
+                            displayUnit
+                          )} ${displayUnit}`
+                        : "Not recorded"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block text-xs text-muted-foreground">
+                      Duration
+                    </span>
+                    <span className="font-mono font-semibold">
+                      {viewTarget.durationMinutes
+                        ? `${viewTarget.durationMinutes} min`
+                        : "—"}
+                    </span>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                    Muscles / Split
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {resolveLogMuscleGroups(viewTarget).length > 0 ? (
+                      resolveLogMuscleGroups(viewTarget).map((m) => (
+                        <Badge
+                          key={m}
+                          variant="outline"
+                          className={cn(getMuscleBadgeStyle(m).badge)}
+                        >
+                          {m}
+                        </Badge>
+                      ))
+                    ) : viewTarget.workoutType ? (
+                      <Badge variant="secondary">
+                        {viewTarget.workoutType}
+                      </Badge>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        No muscle groups tagged
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <span className="mb-1 block text-xs font-medium text-muted-foreground">
+                    What I Did Today / Notes
+                  </span>
+                  <p className="rounded-lg border bg-background p-3 text-sm whitespace-pre-wrap">
+                    {viewTarget.summary || "No notes recorded for this day."}
+                  </p>
+                </div>
+
+                {viewTarget.exercises && viewTarget.exercises.length > 0 && (
+                  <div>
+                    <span className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                      Exercises ({viewTarget.exercises.length})
+                    </span>
+                    <div className="space-y-1.5">
+                      {viewTarget.exercises.map((ex, idx) => (
+                        <div
+                          key={`${viewTarget._id}-view-ex-${idx}`}
+                          className="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-xs"
+                        >
+                          <span className="font-semibold text-foreground">
+                            {ex.name}
+                          </span>
+                          <span className="font-mono text-muted-foreground">
+                            {[
+                              ex.sets ? `${ex.sets} sets` : "",
+                              ex.reps ? `× ${ex.reps}` : "",
+                              ex.load ? `@ ${ex.load}` : "",
+                            ]
+                              .filter(Boolean)
+                              .join(" ")}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <DialogFooter className="gap-2 sm:justify-between">
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={() => {
+                    const target = viewTarget;
+                    setViewTarget(null);
+                    setDeleteTarget(target);
+                  }}
+                >
+                  <Trash2 className="size-3.5" />
+                  Delete
+                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setViewTarget(null)}
+                  >
+                    Close
+                  </Button>
+                  <Button
+                    asChild
+                    size="sm"
+                    className="bg-emerald-600 text-white hover:bg-emerald-700"
+                  >
+                    <Link href={`/log?date=${viewTarget.date}`}>
+                      <Pencil className="size-3.5" />
+                      Edit Entry
+                    </Link>
+                  </Button>
+                </div>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Confirmation Dialog */}
       <Dialog
